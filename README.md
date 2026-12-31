@@ -40,7 +40,7 @@ const CONFIG = {
 
 ## Replace your photos and music
 
-- Gallery photos: replace `assets/images/img1.png` through `img6.png` with your own images.
-- Main/hero photo: replace `assets/images/img7.png` with your main photo.
+- Gallery photos: replace `assets/images/img1.jpg` through `img6.jpg` with your own images.
+- Main/hero photo: replace `assets/images/img7.jpg` with your main photo.
 - Music: replace `assets/music/song.mp3` with your own MP3 file.
 - If you add more gallery photos, update `galleryImages` and `galleryCaptions` in `js/main.js`.

@@ -7,7 +7,7 @@
     name1: "You",
     name2: "Me",
     // Optional: path to a local photo for the hero circle
-    heroPhoto: "assets/images/img7.png", // Replace img7.png with your main/hero photo
+    heroPhoto: "assets/images/img7.jpg", // Replace img7.jpg with your main/hero photo
     // Optional background music (mp3/ogg URL or relative path)
     musicSrc: "assets/music/song.mp3", // Replace song.mp3 with your own MP3 file
     reasons: [
@@ -23,12 +23,12 @@
       "Simply… being us",
     ],
     galleryImages: [
-      "assets/images/img1.png",
-      "assets/images/img2.png",
-      "assets/images/img3.png",
-      "assets/images/img4.png",
-      "assets/images/img5.png",
-      "assets/images/img6.png",
+      "assets/images/img1.jpg",
+      "assets/images/img2.jpg",
+      "assets/images/img3.jpg",
+      "assets/images/img4.jpg",
+      "assets/images/img5.jpg",
+      "assets/images/img6.jpg",
     ],
     galleryCaptions: [
       "A soft afternoon",
@@ -144,7 +144,7 @@
       item.className = "gallery__item reveal";
       item.dataset.index = i;
 
-      // Replace assets/images/img1.png through img6.png with your own photos.
+      // Replace assets/images/img1.jpg through img6.jpg with your own photos.
       const img = document.createElement("img");
       img.src = CONFIG.galleryImages[i];
       img.alt = CONFIG.galleryCaptions[i] || `Memory ${i + 1}`;
