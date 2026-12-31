@@ -99,6 +99,9 @@ function init() {
 
   const bouquetRoot = new THREE.Group();
   scene.add(bouquetRoot);
+  const butterflyRoot = new THREE.Group();
+  bouquetRoot.add(butterflyRoot);
+  let butterflyMixer = null;
 
   const loader = new GLTFLoader();
 
@@ -164,6 +167,23 @@ function init() {
     },
     undefined,
     (e) => console.warn("Bouquet load failed", e)
+  );
+
+  loader.load(
+    "assets/butterfly.glb",
+    (gltf) => {
+      const model = fitModel(gltf.scene, 0.82);
+      prepMeshes(model, false);
+      butterflyRoot.add(model);
+
+      const flight = gltf.animations.find((clip) => clip.name === "Flying") ?? gltf.animations[0];
+      if (flight) {
+        butterflyMixer = new THREE.AnimationMixer(model);
+        butterflyMixer.clipAction(flight).play();
+      }
+    },
+    undefined,
+    (e) => console.warn("Butterfly load failed", e)
   );
 
   // Petals
@@ -283,6 +303,15 @@ function init() {
     bouquetRoot.position.set(floatX, floatY, 0);
     bouquetRoot.rotation.y = rotY;
     bouquetRoot.rotation.x = rotX + Math.sin(t * 0.45) * 0.025;
+
+    butterflyRoot.position.set(
+      1.0 + Math.sin(t * 0.42) * 0.2,
+      0.62 + Math.sin(t * 1.1) * 0.1,
+      0.3 + Math.cos(t * 0.42) * 0.06
+    );
+    butterflyRoot.rotation.y = Math.sin(t * 0.42 + Math.PI / 2) * 0.2;
+    butterflyRoot.rotation.z = Math.sin(t * 0.8) * 0.05;
+    butterflyMixer?.update(dt);
 
     camera.position.set(0, 0.65 + rotX * 0.55, zoom);
     camera.lookAt(0, 0.45, 0);
