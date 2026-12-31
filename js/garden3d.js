@@ -1,5 +1,5 @@
 /**
- * Floating 3D rose bouquet + real butterfly model
+ * Floating 3D rose bouquet
  * Tuned for PC and low-RAM Android (≈2GB)
  */
 import * as THREE from "three";
@@ -166,85 +166,6 @@ function init() {
     (e) => console.warn("Bouquet load failed", e)
   );
 
-  // Butterfly (animated GLB)
-  const butterflyRoot = new THREE.Group();
-  scene.add(butterflyRoot);
-
-  let butterflyMixer = null;
-  let butterflyModel = null;
-  let wingBones = [];
-  let simpleWingFlap = false;
-
-  const fallbackButterfly = makeFallbackButterfly();
-  butterflyRoot.add(fallbackButterfly);
-
-  loader.load(
-    "assets/butterfly.glb",
-    (gltf) => {
-      const model = fitModel(gltf.scene, 0.7);
-      prepMeshes(model, false);
-      butterflyRoot.remove(fallbackButterfly);
-      butterflyRoot.add(model);
-      butterflyModel = model;
-
-      // Play embedded animations (flap / fly cycles)
-      if (gltf.animations && gltf.animations.length) {
-        butterflyMixer = new THREE.AnimationMixer(model);
-        gltf.animations.forEach((clip) => {
-          const action = butterflyMixer.clipAction(clip);
-          action.play();
-        });
-      } else {
-        // No clips — try named wing meshes or gentle body motion
-        model.traverse((obj) => {
-          if (obj.isMesh && /wing|Wing|aile|Aile/i.test(obj.name)) {
-            wingBones.push(obj);
-          }
-        });
-        if (wingBones.length === 0) simpleWingFlap = true;
-      }
-    },
-    undefined,
-    (e) => console.warn("Butterfly load failed, using fallback", e)
-  );
-
-  function makeFallbackButterfly() {
-    const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0xf0c8a0,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.9,
-    });
-    const mat2 = mat.clone();
-    mat2.color.setHex(0xe8b890);
-    function wing(flip) {
-      const shape = new THREE.Shape();
-      shape.moveTo(0, 0);
-      shape.bezierCurveTo(0.12, 0.28, 0.38, 0.32, 0.48, 0.1);
-      shape.bezierCurveTo(0.52, -0.08, 0.28, -0.22, 0.08, -0.12);
-      shape.bezierCurveTo(0.03, -0.06, 0, -0.02, 0, 0);
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), flip ? mat2 : mat);
-      if (flip) m.scale.x = -1;
-      return m;
-    }
-    const lw = wing(false);
-    lw.position.x = -0.02;
-    lw.name = "wingL";
-    const rw = wing(true);
-    rw.position.x = 0.02;
-    rw.name = "wingR";
-    const body = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.02, 0.14, 4, 6),
-      new THREE.MeshStandardMaterial({ color: 0x3a3030 })
-    );
-    body.rotation.z = Math.PI / 2;
-    g.add(lw, rw, body);
-    g.scale.setScalar(0.75);
-    wingBones = [lw, rw];
-    return g;
-  }
-
   // Petals
   const petalPool = [];
   const petalMat = new THREE.MeshBasicMaterial({
@@ -342,7 +263,6 @@ function init() {
   const frameInterval = lowEnd ? 1000 / 30 : 0;
   let lastFrame = 0;
   const clock = new THREE.Clock();
-  let wingPhase = 0;
   let started = false;
 
   function animate(now) {
@@ -366,29 +286,6 @@ function init() {
 
     camera.position.set(0, 0.65 + rotX * 0.55, zoom);
     camera.lookAt(0, 0.45, 0);
-
-    // Butterfly — stable idle hover just above the bouquet
-    const idleX = 0.15 + Math.sin(t * 0.35) * 0.06;
-    const idleY = 1.55 + Math.sin(t * 0.55) * 0.04;
-    const idleZ = 0.55 + Math.cos(t * 0.3) * 0.04;
-    butterflyRoot.position.lerp(new THREE.Vector3(idleX, idleY, idleZ), 0.06);
-    butterflyRoot.rotation.y = 0.35 + Math.sin(t * 0.25) * 0.08;
-    butterflyRoot.rotation.x = Math.sin(t * 0.4) * 0.05;
-    butterflyRoot.rotation.z = Math.sin(t * 0.35) * 0.04;
-
-    // Butterfly animation clips or procedural flap
-    if (butterflyMixer) {
-      butterflyMixer.update(dt);
-    } else {
-      wingPhase += lowEnd ? 0.28 : 0.4;
-      const flap = Math.sin(wingPhase) * 0.55;
-      if (wingBones.length >= 2) {
-        wingBones[0].rotation.z = flap;
-        wingBones[1].rotation.z = -flap;
-      } else if (simpleWingFlap && butterflyModel) {
-        butterflyModel.rotation.z = Math.sin(wingPhase) * 0.15;
-      }
-    }
 
     // Petals
     for (const p of petalPool) {
