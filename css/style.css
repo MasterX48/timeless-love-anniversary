@@ -512,18 +512,6 @@ body {
 
 .gallery__item:hover img { transform: scale(1.13); filter: saturate(1.18) brightness(1.06); }
 
-.gallery__item-label {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-  text-align: center;
-  padding: 0.5rem;
-  pointer-events: none;
-}
-
 .gallery__lightbox {
   position: fixed;
   inset: 0;

@@ -150,10 +150,6 @@
       img.alt = CONFIG.galleryCaptions[i] || `Memory ${i + 1}`;
       img.loading = "lazy";
       item.appendChild(img);
-      const label = document.createElement("span");
-      label.className = "gallery__item-label";
-      label.textContent = CONFIG.galleryCaptions[i] || `Memory ${i + 1}`;
-      item.appendChild(label);
 
       item.addEventListener("click", () => openLightbox(i));
       galleryGrid.appendChild(item);
